@@ -4897,4 +4897,24 @@ abstract class AbstractSharingManagerTests extends TestCase {
 		$recipientValues = array_map(fn (array $recipient): string => $recipient['value'], $recipients);
 		$this->assertEquals($expected, $recipientValues);
 	}
+
+	public function testDefaultPropertyValueModify(): void {
+		$accessContext = new ShareAccessContext(currentUser: $this->owner);
+
+		$this->registry->registerPropertyType(new TestSharePropertyTypeModifyValueDefault(['foo', 'modify-on-save']));
+		$this->registry->markPropertyTypeCompatibleWithSourceType(TestSharePropertyTypeModifyValueDefault::class, TestShareSourceType1::class);
+		$this->registry->markPropertyTypeCompatibleWithRecipientType(TestSharePropertyTypeModifyValueDefault::class, TestShareRecipientType1::class);
+
+		$this->dbConnection->beginTransaction();
+		$share = $this->manager->createShare($accessContext);
+		$this->assertFalse(array_key_exists(TestSharePropertyTypeModifyValueDefault::class, $share->properties));
+
+		$share = $this->manager->addShareSource($accessContext, $share, new ShareSource(TestShareSourceType1::class, 'source1'));
+		$share = $this->manager->addShareRecipient($accessContext, $share, new ShareRecipient(TestShareRecipientType1::class, 'recipient1', null));
+
+		$this->dbConnection->commit();
+
+		$this->assertTrue(array_key_exists(TestSharePropertyTypeModifyValueDefault::class, $share->properties));
+		$this->assertEquals('modified-on-save', $share->properties[TestSharePropertyTypeModifyValueDefault::class]->value);
+	}
 }
