@@ -451,7 +451,7 @@ class Share implements IShare {
 	#[\Override]
 	public function isExpired() {
 		return $this->getExpirationDate() !== null
-			&& $this->getExpirationDate() <= new \DateTime();
+			&& \DateTimeImmutable::createFromInterface($this->getExpirationDate())->setTime(23, 59, 59) <= new \DateTimeImmutable();
 	}
 
 	/**
