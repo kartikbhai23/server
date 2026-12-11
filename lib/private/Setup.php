@@ -332,6 +332,8 @@ class Setup {
 		if (!$disableAdminUser) {
 			if (empty($options['adminlogin'])) {
 				$error[] = $l->t('Set an admin Login.');
+			} elseif (preg_match('/[^a-zA-Z0-9_.@-]/', htmlspecialchars_decode($options['adminlogin']))) {
+				$error[] = $l->t('Only the following characters are allowed in a username: "a-z", "A-Z", "0-9", and "_.@-"');
 			}
 			if (empty($options['adminpass'])) {
 				$error[] = $l->t('Set an admin password.');
