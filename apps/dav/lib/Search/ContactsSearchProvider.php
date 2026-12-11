@@ -166,12 +166,18 @@ class ContactsSearchProvider implements IFilteringProvider {
 	}
 
 	protected function generateSubline(VCard $vCard): string {
+		$parts = [];
 		$emailAddresses = $vCard->select('EMAIL');
-		if (!is_array($emailAddresses) || empty($emailAddresses)) {
-			return '';
+		if (is_array($emailAddresses) && !empty($emailAddresses)) {
+			$parts[] = (string)$emailAddresses[0];
 		}
 
-		return (string)$emailAddresses[0];
+		$phoneNumbers = $vCard->select('TEL');
+		if (is_array($phoneNumbers) && !empty($phoneNumbers)) {
+			$parts[] = (string)$phoneNumbers[0];
+		}
+
+		return implode(' · ', $parts);
 	}
 
 	#[\Override]
