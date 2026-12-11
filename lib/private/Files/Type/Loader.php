@@ -179,6 +179,10 @@ class Loader implements IMimeTypeLoader {
 			->andWhere($update->expr()->like(
 				$update->func()->lower('name'),
 				$update->createNamedParameter('%' . $this->dbConnection->escapeLikeParameter('.' . $ext))
+			))
+			->andWhere($update->expr()->neq(
+				$update->func()->lower('name'),
+				$update->createNamedParameter('.' . strtolower($ext))
 			));
 		return $update->executeStatement();
 	}
