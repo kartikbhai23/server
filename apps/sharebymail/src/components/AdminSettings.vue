@@ -7,7 +7,10 @@
 	<NcSettingsSection
 		:name="t('sharebymail', 'Share by mail')"
 		:description="t('sharebymail', 'Allows people to share a personalized link to a file or folder by putting in an email address.')">
-		<NcCheckboxRadioSwitch v-model="sendPasswordMail" type="switch">
+		<NcCheckboxRadioSwitch
+			v-model="sendPasswordMail"
+			:disabled="enforcePassword"
+			type="switch">
 			{{ t('sharebymail', 'Send password by mail') }}
 		</NcCheckboxRadioSwitch>
 
@@ -43,6 +46,13 @@ export default {
 		return {
 			sendPasswordMail: loadState('sharebymail', 'sendPasswordMail'),
 			replyToInitiator: loadState('sharebymail', 'replyToInitiator'),
+			enforcePassword: loadState('sharebymail', 'enforcePassword', false),
+		}
+	},
+
+	mounted() {
+		if (this.enforcePassword && !this.sendPasswordMail) {
+			this.sendPasswordMail = true
 		}
 	},
 
