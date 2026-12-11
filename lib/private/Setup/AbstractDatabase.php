@@ -113,6 +113,9 @@ abstract class AbstractDatabase {
 		$dbPass = $config['dbpass'];
 		$dbName = $config['dbname'];
 		$dbHost = !empty($config['dbhost']) ? $config['dbhost'] : 'localhost';
+		if (str_starts_with($dbHost, '/')) {
+			$dbHost = 'localhost:' . $dbHost;
+		}
 		$dbPort = !empty($config['dbport']) ? $config['dbport'] : '';
 		$dbTablePrefix = $config['dbtableprefix'] ?? 'oc_';
 
