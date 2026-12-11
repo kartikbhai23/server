@@ -376,7 +376,13 @@ class ProfileManager implements IProfileManager {
 			$config = new ProfileConfig();
 			$config->setUserId($targetUser->getUID());
 			$config->setConfigArray($defaultProfileConfig);
-			$this->configMapper->insert($config);
+			try {
+				$this->configMapper->insert($config);
+			} catch (\OCP\DB\Exception $e) {
+				// Handle concurrent insert race condition
+				$config = $this->configMapper->get($targetUser->getUID());
+				$this->configCache[$targetUser->getUID()] = $config;
+			}
 			$configArray = $config->getConfigArray();
 		}
 
