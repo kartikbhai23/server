@@ -500,6 +500,8 @@ class Cache implements ICache {
 					if (!$doNotCopyStorageMTime && !isset($data['mtime'])) {
 						$params['mtime'] = $value;
 					}
+				} elseif ($name === 'etag' && is_string($value) && strlen($value) > 40) {
+					$value = md5($value);
 				} elseif ($name === 'encrypted') {
 					if (isset($data['encryptedVersion'])) {
 						$value = $data['encryptedVersion'];
