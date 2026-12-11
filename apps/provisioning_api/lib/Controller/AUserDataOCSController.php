@@ -114,7 +114,17 @@ abstract class AUserDataOCSController extends OCSController {
 				# might be thrown by LDAP due to handling of users disappears
 				# from the external source (reasons unknown to us)
 				# cf. https://github.com/nextcloud/server/issues/12991
-				$data['storageLocation'] = $targetUserObject->getHome();
+				$objectStore = \OC::$server->getConfig()->getSystemValue('objectstore');
+				if (is_array($objectStore) && !empty($objectStore['class'])) {
+					$bucket = $objectStore['arguments']['bucket'] ?? null;
+					$host = $objectStore['arguments']['hostname'] ?? null;
+					$details = array_filter([$host, $bucket]);
+					$data['storageLocation'] = $details !== []
+						? 'ObjectStorage (' . implode(' / ', $details) . ')'
+						: 'ObjectStorage (' . $objectStore['class'] . ')';
+				} else {
+					$data['storageLocation'] = $targetUserObject->getHome();
+				}
 			} catch (UserNotFoundException $e) {
 				throw new OCSNotFoundException($e->getMessage(), $e);
 			}
