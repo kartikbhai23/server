@@ -49,9 +49,14 @@
 				<NcButton v-if="rule.id < -1 || dirty" @click="cancelRule">
 					{{ t('workflowengine', 'Cancel') }}
 				</NcButton>
-				<NcButton v-else-if="!dirty" @click="deleteRule">
-					{{ t('workflowengine', 'Delete') }}
-				</NcButton>
+				<template v-else-if="!dirty">
+					<NcButton @click="duplicateRule">
+						{{ t('workflowengine', 'Duplicate') }}
+					</NcButton>
+					<NcButton @click="deleteRule">
+						{{ t('workflowengine', 'Delete') }}
+					</NcButton>
+				</template>
 				<NcButton
 					:title="ruleStatus.tooltip"
 					:variant="ruleStatus.variant"
@@ -167,6 +172,17 @@ async function saveRule(): Promise<void> {
 		logger.error('Failed to save operation', { error: exception })
 		error.value = ocsMessage(exception)
 	}
+}
+
+async function duplicateRule(): Promise<void> {
+	if (!operation.value) {
+		return
+	}
+	store.createNewRule(operation.value, {
+		...props.rule,
+		checks: props.rule.checks.map((check) => ({ ...check })),
+		events: [...props.rule.events],
+	})
 }
 
 async function deleteRule(): Promise<void> {
