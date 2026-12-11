@@ -113,11 +113,23 @@ readonly class UserPlugin implements ISearchPlugin {
 			}
 
 			if ($this->shareManager->matchUserId()) {
-				$user = $this->userManager->get($search);
+				$userIdToMatch = $search;
+				$lowerUserIdToMatch = $lowerSearch;
+				$user = $this->userManager->get($userIdToMatch);
+				if ($user === null && str_contains($search, '@')) {
+					[$localUid, $cloudHost] = explode('@', $search, 2);
+					$currentHost = \OC::$server->getRequest()->getServerHost();
+					$parsedCloudHost = parse_url($cloudHost, PHP_URL_HOST) ?: $cloudHost;
+					if ($localUid !== '' && strcasecmp($parsedCloudHost, $currentHost) === 0) {
+						$userIdToMatch = $localUid;
+						$lowerUserIdToMatch = mb_strtolower($localUid);
+						$user = $this->userManager->get($userIdToMatch);
+					}
+				}
 				// User backends may also resolve email addresses or other login names here
 				// (e.g. for login via email). Only an actual user id match counts as user id
 				// full match, everything else is governed by the email setting below.
-				if ($user !== null && $user->isEnabled() && mb_strtolower($user->getUID()) === $lowerSearch) {
+				if ($user !== null && $user->isEnabled() && mb_strtolower($user->getUID()) === $lowerUserIdToMatch) {
 					$users[$user->getUID()] = ['exact', $user];
 				}
 			}
