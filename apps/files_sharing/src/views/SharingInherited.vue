@@ -28,6 +28,13 @@
 			:file-info="fileInfo"
 			:share="share"
 			@remove:share="removeShare" />
+
+		<!-- Empty state when no inherited shares -->
+		<SharingEntrySimple
+			v-if="showInheritedShares && loaded && shares.length === 0"
+			class="sharing-entry__inherited-empty"
+			:title="t('files_sharing', 'No others with access')"
+			:subtitle="t('files_sharing', 'People with access to parent folders will show up here')" />
 	</ul>
 </template>
 
