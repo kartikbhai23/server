@@ -121,6 +121,9 @@ class FtpConnection {
 
 	// rawlist parsing logic is based on the ftp implementation from https://github.com/thephpleague/flysystem
 	private function parseRawList(array $rawList, string $directory): array {
+		if (!empty($rawList) && preg_match('/^total\s+\d+$/i', trim($rawList[0]))) {
+			array_shift($rawList);
+		}
 		return array_map(function ($item) use ($directory) {
 			return $this->parseRawListItem($item, $directory);
 		}, $rawList);
