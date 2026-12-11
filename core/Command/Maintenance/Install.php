@@ -85,6 +85,8 @@ class Install extends Command {
 			return 1;
 		}
 
+		$this->applyAutoConfig($input);
+
 		// validate user input
 		$options = $this->validateInput($input, $output, array_keys($sysInfo['databases']));
 
@@ -108,6 +110,34 @@ class Install extends Command {
 		}
 		$output->writeln('Nextcloud was successfully installed');
 		return 0;
+	}
+
+	protected function applyAutoConfig(InputInterface $input): void {
+		$autoConfigFile = \OC::$configDir . '/autoconfig.php';
+		if (!file_exists($autoConfigFile)) {
+			return;
+		}
+		$AUTOCONFIG = [];
+		include $autoConfigFile;
+		if (!is_array($AUTOCONFIG)) {
+			return;
+		}
+		$mapping = [
+			'dbtype' => 'database',
+			'dbuser' => 'database-user',
+			'dbpass' => 'database-pass',
+			'dbname' => 'database-name',
+			'dbhost' => 'database-host',
+			'dbtableprefix' => 'database-table-prefix',
+			'adminlogin' => 'admin-user',
+			'adminpass' => 'admin-pass',
+			'directory' => 'data-dir',
+		];
+		foreach ($mapping as $autoKey => $optionName) {
+			if (isset($AUTOCONFIG[$autoKey]) && !$input->hasParameterOption('--' . $optionName)) {
+				$input->setOption($optionName, $AUTOCONFIG[$autoKey]);
+			}
+		}
 	}
 
 	/**
