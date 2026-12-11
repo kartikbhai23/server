@@ -498,8 +498,14 @@ export default {
 				if (this.config.showFederatedSharesAsInternal) {
 					subname = result.extra?.email?.value ?? ''
 					displayName = result.extra?.name?.value ?? displayName
-				} else if (result.value.server) {
-					subname = t('files_sharing', 'on {server}', { server: result.value.server })
+				} else {
+					const remoteLabel = result.value.shareType === ShareType.RemoteGroup
+						? t('files_sharing', 'remote group')
+						: t('files_sharing', 'remote')
+					displayName = `${displayName} (${remoteLabel})`
+					if (result.value.server) {
+						subname = t('files_sharing', 'on {server}', { server: result.value.server })
+					}
 				}
 			} else {
 				subname = result.shareWithDescription ?? ''
