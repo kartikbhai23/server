@@ -125,6 +125,7 @@ class Application extends App implements IBootstrap {
 		$context->registerEventListener(BeforeUserDeletedEvent::class, UserDeletedFilesCleanupListener::class);
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedFilesCleanupListener::class, -10);
 		$context->registerEventListener(UserDeletedEvent::class, UserDeletedWebAuthnCleanupListener::class);
+		$context->registerEventListener(UserDeletedEvent::class, \OC\Core\Listener\UserDeletedProfileConfigCleanupListener::class);
 		$context->registerEventListener(PasswordUpdatedEvent::class, PasswordUpdatedListener::class);
 		$context->registerEventListener(UserUpdatedEvent::class, AvatarVersionListener::class);
 		$context->registerEventListener(UserChangedEvent::class, AvatarVersionListener::class);

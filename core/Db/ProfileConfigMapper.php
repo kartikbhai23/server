@@ -31,4 +31,11 @@ class ProfileConfigMapper extends QBMapper {
 	public function getArray(string $userId): array {
 		return $this->get($userId)->getConfigArray();
 	}
+
+	public function deleteByUser(string $userId): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->getTableName())
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->executeStatement();
+	}
 }
