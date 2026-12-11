@@ -184,6 +184,7 @@ class Converter {
 
 		if ($publish && !empty($cloudId)) {
 			$vCard->add(new Text($vCard, 'CLOUD', $cloudId));
+			$vCard->REV = gmdate('Ymd\THis\Z');
 			$vCard->validate();
 			return $vCard;
 		}
