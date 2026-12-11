@@ -183,10 +183,10 @@ class Factory implements ICacheFactory {
 	 * create a distributed cache instance
 	 *
 	 * @param string $prefix
-	 * @return ICache
+	 * @return IMemcache
 	 */
 	#[\Override]
-	public function createDistributed(string $prefix = ''): ICache {
+	public function createDistributed(string $prefix = ''): IMemcache {
 		$cache = new $this->distributedCacheClass($this->getGlobalPrefix() . '/' . $prefix);
 		if ($this->supportsInstrumentation($this->distributedCacheClass)) {
 			if ($this->profiler->isEnabled()) {
