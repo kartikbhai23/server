@@ -151,6 +151,13 @@ class MountProvider implements IMountProvider, IAuthoritativeMountProvider, IPar
 				$attributes = $share->getAttributes();
 				if ($attributes !== null) {
 					$this->mergeAttributes($attributes, $superAttributes);
+					if ($attributes->getAttribute('permissions', 'download') === null) {
+						// Missing download attribute means download is allowed by default
+						$superAttributes->setAttribute('permissions', 'download', true);
+					}
+				} else {
+					// Missing attributes means download is allowed by default
+					$superAttributes->setAttribute('permissions', 'download', true);
 				}
 
 				$this->adjustTarget($share, $superShare, $user);
