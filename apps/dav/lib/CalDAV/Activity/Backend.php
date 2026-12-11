@@ -104,13 +104,20 @@ class Backend {
 	 * @param array $shares
 	 * @param array $changedProperties
 	 */
-	protected function triggerCalendarActivity($action, array $calendarData, array $shares = [], array $changedProperties = []) {
-		if (!isset($calendarData['principaluri'])) {
-			return;
+	private function getUserFromPrincipal(?string $principalUri): ?string {
+		if ($principalUri === null || !str_starts_with($principalUri, 'principals/users/')) {
+			return null;
 		}
 
-		$principal = explode('/', $calendarData['principaluri']);
-		$owner = array_pop($principal);
+		$principal = explode('/', $principalUri);
+		return array_pop($principal);
+	}
+
+	protected function triggerCalendarActivity($action, array $calendarData, array $shares = [], array $changedProperties = []) {
+		$owner = $this->getUserFromPrincipal($calendarData['principaluri'] ?? null);
+		if ($owner === null) {
+			return;
+		}
 
 		$currentUser = $this->userSession->getUser();
 		if ($currentUser instanceof IUser) {
@@ -168,8 +175,10 @@ class Backend {
 	 * @param array $remove
 	 */
 	public function onCalendarUpdateShares(array $calendarData, array $shares, array $add, array $remove) {
-		$principal = explode('/', $calendarData['principaluri']);
-		$owner = $principal[2];
+		$owner = $this->getUserFromPrincipal($calendarData['principaluri'] ?? null);
+		if ($owner === null) {
+			return;
+		}
 
 		$currentUser = $this->userSession->getUser();
 		if ($currentUser instanceof IUser) {
@@ -400,12 +409,10 @@ class Backend {
 	 * @param array $objectData
 	 */
 	public function onTouchCalendarObject($action, array $calendarData, array $shares, array $objectData) {
-		if (!isset($calendarData['principaluri'])) {
+		$owner = $this->getUserFromPrincipal($calendarData['principaluri'] ?? null);
+		if ($owner === null) {
 			return;
 		}
-
-		$principal = explode('/', $calendarData['principaluri']);
-		$owner = array_pop($principal);
 
 		$currentUser = $this->userSession->getUser();
 		if ($currentUser instanceof IUser) {
@@ -479,15 +486,11 @@ class Backend {
 	 * Creates activities when a calendar object was moved
 	 */
 	public function onMovedCalendarObject(array $sourceCalendarData, array $targetCalendarData, array $sourceShares, array $targetShares, array $objectData): void {
-		if (!isset($targetCalendarData['principaluri'])) {
+		$sourceOwner = $this->getUserFromPrincipal($sourceCalendarData['principaluri'] ?? null);
+		$targetOwner = $this->getUserFromPrincipal($targetCalendarData['principaluri'] ?? null);
+		if ($sourceOwner === null || $targetOwner === null) {
 			return;
 		}
-
-		$sourcePrincipal = explode('/', $sourceCalendarData['principaluri']);
-		$sourceOwner = array_pop($sourcePrincipal);
-
-		$targetPrincipal = explode('/', $targetCalendarData['principaluri']);
-		$targetOwner = array_pop($targetPrincipal);
 
 		if ($sourceOwner !== $targetOwner) {
 			$this->onTouchCalendarObject(
