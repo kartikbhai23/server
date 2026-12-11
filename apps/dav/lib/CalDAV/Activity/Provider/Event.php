@@ -142,6 +142,9 @@ class Event extends Base {
 
 		$parsedParameters = $this->getParameters($event);
 		$this->setSubjects($event, $subject, $parsedParameters);
+		if (isset($parsedParameters['event']['link']) && $parsedParameters['event']['link'] !== '') {
+			$event->setLink($parsedParameters['event']['link']);
+		}
 
 		$event = $this->eventMerger->mergeEvents('event', $event, $previousEvent);
 
