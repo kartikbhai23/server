@@ -580,6 +580,13 @@ export default {
 
 	computed: {
 		useFahrenheitLocale() {
+			const unitOverride = loadState('weather_status', 'temperature_unit', null)
+			if (unitOverride === 'fahrenheit') {
+				return true
+			}
+			if (unitOverride === 'celsius') {
+				return false
+			}
 			return ['en_US', 'en_MH', 'en_FM', 'en_PW', 'en_KY', 'en_LR'].includes(this.locale)
 		},
 
