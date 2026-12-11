@@ -111,6 +111,14 @@ class FilesSearchProvider implements IFilteringProvider {
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$userFolder = $this->rootFolder->getUserFolder($user->getUID());
 		$fileQuery = $this->buildSearchQuery($query, $user);
+		$showHiddenFiles = in_array($query->getFilter('showHiddenFiles'), ['1', 'true', true], true);
+		$nodes = $userFolder->search($fileQuery);
+		if (!$showHiddenFiles) {
+			$nodes = array_values(array_filter(
+				$nodes,
+				static fn (Node $node): bool => !str_starts_with($node->getName(), '.'),
+			));
+		}
 		return SearchResult::paginated(
 			$this->l10n->t('Files'),
 			array_map(function (Node $result) use ($userFolder) {
@@ -140,7 +148,7 @@ class FilesSearchProvider implements IFilteringProvider {
 				$searchResultEntry->addAttribute('path', $path);
 				$searchResultEntry->addAttribute('lastModified', (new \DateTimeImmutable('@' . $result->getMTime()))->format(\DateTimeInterface::ATOM));
 				return $searchResultEntry;
-			}, $userFolder->search($fileQuery)),
+			}, $nodes),
 			$query->getCursor() + $query->getLimit()
 		);
 	}
