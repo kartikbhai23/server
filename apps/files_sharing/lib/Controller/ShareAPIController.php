@@ -735,10 +735,11 @@ class ShareAPIController extends OCSController {
 
 		if ($shareType === IShare::TYPE_USER) {
 			// Valid user is required to share
-			if ($shareWith === null || !$this->userManager->userExists($shareWith)) {
+			$user = $shareWith !== null ? $this->userManager->get($shareWith) : null;
+			if ($user === null) {
 				throw new OCSNotFoundException($this->l->t('Please specify a valid account to share with'));
 			}
-			$share->setSharedWith($shareWith);
+			$share->setSharedWith($user->getUID());
 			$share->setPermissions($permissions);
 		} elseif ($shareType === IShare::TYPE_GROUP) {
 			// Valid group is required to share
