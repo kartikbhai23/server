@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OC\Http\Client;
 
 use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\Cookie\CookieJar;
+use GuzzleHttp\Cookie\CookieJarInterface;
 use GuzzleHttp\Handler\CurlHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
@@ -63,5 +65,10 @@ class ClientService implements IClientService {
 			$this->logger,
 			$this->serverVersion,
 		);
+	}
+
+	#[\Override]
+	public function newCookieJar(): CookieJarInterface {
+		return new CookieJar();
 	}
 }

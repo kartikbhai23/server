@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace OCP\Http\Client;
 
+use GuzzleHttp\Cookie\CookieJarInterface;
+
 /**
  * Interface IClientService
  *
@@ -22,4 +24,12 @@ interface IClientService {
 	 * @since 35.0.0 Added $handler optional param
 	 */
 	public function newClient(?callable $handler = null): IClient;
+
+	/**
+	 * Create a new cookie jar for use with IClient requests
+	 *
+	 * @return CookieJarInterface
+	 * @since 35.0.0
+	 */
+	public function newCookieJar(): CookieJarInterface;
 }
