@@ -436,7 +436,9 @@ class CalDavBackend extends AbstractBackend implements SyncSupport, Subscription
 
 				[, $name] = Uri\split($row['principaluri']);
 				$uri = $row['uri'] . '_shared_by_' . $name;
-				$row['displayname'] = $row['displayname'] . ' (' . ($this->userManager->getDisplayName($name) ?? ($name ?? '')) . ')';
+				if ($this->config->getAppValue(Application::APP_ID, 'calendar_share_append_owner_name', '1') !== '0') {
+					$row['displayname'] = $row['displayname'] . ' (' . ($this->userManager->getDisplayName($name) ?? ($name ?? '')) . ')';
+				}
 				$components = [];
 				if ($row['components']) {
 					$components = explode(',', $row['components']);
