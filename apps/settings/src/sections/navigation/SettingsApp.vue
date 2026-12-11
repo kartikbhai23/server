@@ -4,7 +4,7 @@
 -->
 
 <script setup lang="ts">
-import { onMounted, useTemplateRef } from 'vue'
+import { nextTick, onMounted, useTemplateRef } from 'vue'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcContent from '@nextcloud/vue/components/NcContent'
 import SettingsNavigation from './SettingsNavigation.vue'
@@ -15,8 +15,11 @@ const props = defineProps<{
 }>()
 
 const contentMain = useTemplateRef<HTMLDivElement>('contentMain')
-onMounted(() => {
+onMounted(async () => {
 	contentMain.value!.replaceChildren(...props.sections.childNodes)
+	await nextTick()
+	const activeNavItem = document.querySelector('#app-navigation-vue .active')
+	activeNavItem?.scrollIntoView({ block: 'center' })
 })
 </script>
 
