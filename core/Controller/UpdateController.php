@@ -64,6 +64,7 @@ class UpdateController extends OCSController {
 		if (!str_contains(@ini_get('disable_functions'), 'set_time_limit')) {
 			@set_time_limit(0);
 		}
+		ignore_user_abort(true);
 
 		$eventSource = $this->eventSourceFactory->create();
 		// need to send an initial message to force-init the event source,
