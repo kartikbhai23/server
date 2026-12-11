@@ -155,20 +155,27 @@ const canEdit = computed(() => getCurrentUser()?.uid !== props.user.id || props.
 
 const userQuota = computed(() => {
 	let quota = props.user.quota?.quota
+	const isDefault = quota === 'default'
 
-	if (quota === 'default') {
+	if (isDefault) {
 		quota = props.settings.defaultQuota
 		if (quota !== 'none') {
 			quota = parseFileSize(quota, true)
 		}
 	}
 
+	let formattedQuota: string
 	if (quota === 'none' || quota === -3) {
-		return t('settings', 'Unlimited')
+		formattedQuota = t('settings', 'Unlimited')
 	} else if (quota >= 0) {
-		return formatFileSize(quota)
+		formattedQuota = formatFileSize(quota)
+	} else {
+		formattedQuota = formatFileSize(0)
 	}
-	return formatFileSize(0)
+
+	return isDefault
+		? t('settings', '{quota} (default)', { quota: formattedQuota })
+		: formattedQuota
 })
 
 const userActions = computed(() => {
