@@ -148,8 +148,15 @@ class MailSettingsController extends Controller {
 	 * @return DataResponse
 	 */
 	#[AuthorizedAdminSetting(settings: Mail::class)]
-	public function sendTestMail() {
-		$email = $this->config->getUserValue($this->userSession->getUser()->getUID(), $this->appName, 'email', '');
+	public function sendTestMail(string $recipient = '') {
+		if ($recipient !== '') {
+			if (filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
+				return new DataResponse($this->l10n->t('Invalid recipient email address.'), Http::STATUS_BAD_REQUEST);
+			}
+			$email = $recipient;
+		} else {
+			$email = $this->config->getUserValue($this->userSession->getUser()->getUID(), $this->appName, 'email', '');
+		}
 		if (!empty($email)) {
 			try {
 				$displayName = $this->userSession->getUser()->getDisplayName();
