@@ -139,7 +139,7 @@ class Scan {
 			$scanPath = $inputPath ?: '/' . $user;
 			++$user_count;
 			if ($this->userManager->userExists($user)) {
-				$output->writeln("Starting scan for user $user_count out of $users_total ($user)");
+				$output->writeln("Starting scan for user $user_count out of $users_total ($user)", Verbosity::Verbose);
 				$this->scanFiles(
 					$user,
 					$scanPath,
@@ -152,7 +152,7 @@ class Scan {
 				);
 				$output->writeln('', Verbosity::Verbose);
 			} else {
-				$output->writeln("<error>Unknown user $user_count $user</error>");
+				$output->writeln("<error>Unknown user $user_count $user</error>", Verbosity::Verbose);
 				$output->writeln('', Verbosity::Verbose);
 			}
 
