@@ -325,9 +325,13 @@ class SearchComposer {
 		}
 
 		$minSearchLength = $this->appConfig->getValueInt(Application::APP_ID, ConfigLexicon::UNIFIED_SEARCH_MIN_SEARCH_LENGTH);
-		if ($filterDefinition->name() === 'term' && mb_strlen(trim($value)) < $minSearchLength) {
-			// Ignore term values that are not long enough
-			return null;
+		if ($filterDefinition->name() === 'term') {
+			$value = trim($value);
+			if (mb_strlen($value) < $minSearchLength) {
+				// Ignore term values that are not long enough
+				return null;
+			}
+		}
 		}
 
 		return FilterFactory::get($filterDefinition->type(), $value);
