@@ -392,6 +392,9 @@ class Setup {
 		if ($this->config->getValue('overwrite.cli.url', null) === null) {
 			$newConfigValues['overwrite.cli.url'] = $request->getServerProtocol() . '://' . $request->getInsecureServerHost() . \OC::$WEBROOT;
 		}
+		if (!empty($options['default_phone_region'])) {
+			$newConfigValues['default_phone_region'] = strtoupper(trim((string) $options['default_phone_region']));
+		}
 
 		$this->config->setValues($newConfigValues);
 

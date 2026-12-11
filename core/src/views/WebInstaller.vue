@@ -239,6 +239,24 @@ onMounted(() => {
 					spellcheck="false" />
 			</fieldset>
 
+			<!-- Default phone region -->
+			<fieldset>
+				<NcTextField
+					v-model="config.default_phone_region"
+					:label="t('core', 'Default phone region (ISO 3166-1 alpha-2, e.g. US)')"
+					autocomplete="off"
+					autocapitalize="characters"
+					data-cy-setup-form-field="default_phone_region"
+					name="default_phone_region"
+					maxlength="2"
+					spellcheck="false" />
+				<p>
+					<a href="https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2#Officially_assigned_code_elements" target="_blank" rel="noreferrer noopener">
+						{{ t('core', 'ISO 3166-1 alpha-2 country codes') }} ↗
+					</a>
+				</p>
+			</fieldset>
+
 			<!-- Database -->
 			<fieldset>
 				<legend>{{ t('core', 'Database configuration') }}</legend>

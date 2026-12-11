@@ -93,6 +93,7 @@ class SetupController {
 			'dbsslkey' => '',
 			'dbsslcrl' => '',
 			'dbsslnoverify' => false,
+			'default_phone_region' => '',
 			'hasAutoconfig' => false,
 			'serverRoot' => \OC::$SERVERROOT,
 			'version' => implode('.', $this->serverVersion->getVersion()),
