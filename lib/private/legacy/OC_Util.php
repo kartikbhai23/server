@@ -218,7 +218,7 @@ class OC_Util {
 		}
 
 		// Create root dir.
-		if ($config->getValue('installed', false)) {
+		if ($config->getValue('installed', false) && !$config->getValue('maintenance', false)) {
 			if (!is_dir($CONFIG_DATADIRECTORY)) {
 				$success = @mkdir($CONFIG_DATADIRECTORY);
 				if ($success) {
