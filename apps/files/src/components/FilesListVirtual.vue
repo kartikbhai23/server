@@ -601,6 +601,14 @@ export default defineComponent({
 			top: var(--fixed-block-start-position);
 		}
 
+		// Table footer
+		.files-list__tfoot {
+			// Pinned at bottom when scrolling so folder summary is always accessible
+			position: sticky;
+			z-index: 10;
+			bottom: 0;
+		}
+
 		// Empty content
 		.files-list__empty {
 			display: flex;
