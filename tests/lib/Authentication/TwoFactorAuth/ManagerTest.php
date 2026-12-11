@@ -317,7 +317,7 @@ class ManagerTest extends TestCase {
 
 		$this->getAutoMock(ISession::class)->expects($this->once())
 			->method('set')
-			->with(Manager::SESSION_UID_DONE, $this->user->getUID());
+			->with(Manager::SESSION_UID_VERIFIED, $this->user->getUID());
 		$this->getAutoMock(ISession::class)->method('getId')
 			->willReturn('mysessionid');
 		$this->getAutoMock(IManager::class)->expects($this->once())
@@ -425,7 +425,7 @@ class ManagerTest extends TestCase {
 		$calls = [
 			['app_password'],
 			['two_factor_auth_uid'],
-			[Manager::SESSION_UID_DONE],
+			[Manager::SESSION_UID_VERIFIED],
 		];
 		$this->getAutoMock(ISession::class)->expects($this->exactly(3))
 			->method('exists')
@@ -586,7 +586,7 @@ class ManagerTest extends TestCase {
 		$this->getAutoMock(ISession::class)->expects($this->once())
 			->method('get')
 			->willReturnMap([
-				[Manager::SESSION_UID_DONE, 'user'],
+				[Manager::SESSION_UID_VERIFIED, 'user'],
 				['app_api', true]
 			]);
 
@@ -619,7 +619,7 @@ class ManagerTest extends TestCase {
 
 		$this->getAutoMock(ISession::class)->expects($this->once())
 			->method('set')
-			->with(Manager::SESSION_UID_DONE, 'user');
+			->with(Manager::SESSION_UID_VERIFIED, 'user');
 
 		$this->assertFalse($this->manager->needsSecondFactor($user));
 	}
