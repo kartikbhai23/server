@@ -43,6 +43,14 @@ class Check extends Command {
 		if (isset($r['updateAvailable']) && $r['updateAvailable']) {
 			$output->writeln($r['updateVersionString'] . ' is available. Get more information on how to update at ' . $r['updateLink'] . '.');
 			$updatesAvailableCount += 1;
+
+			$incompatibleApps = $this->appManager->getIncompatibleApps($r['updateVersion']);
+			if (!empty($incompatibleApps)) {
+				$output->writeln('<comment>The following apps are not compatible with ' . $r['updateVersionString'] . ':</comment>');
+				foreach ($incompatibleApps as $appInfo) {
+					$output->writeln('  - ' . ($appInfo['name'] ?? $appInfo['id']) . ' (' . $appInfo['id'] . ')');
+				}
+			}
 		}
 
 		// Apps
